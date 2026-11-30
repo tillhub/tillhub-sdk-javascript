@@ -108,7 +108,7 @@ export interface OrderExportResponse {
 }
 
 export interface OrdersExportQueryHandler extends OrdersQuery {
-  exportMetaData?: exportJobQuery
+  exportMetaData: exportJobQuery
 }
 
 export interface OrdersQuery {
