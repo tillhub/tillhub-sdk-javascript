@@ -3,6 +3,7 @@ import { BaseError } from '../errors'
 import { UriHelper } from '../uri-helper'
 import { ThBaseHandler } from '../base'
 import { TransactionEntity } from '../v3/transactions'
+import { exportJobQuery } from '../shared_interfaces'
 
 declare type RecurringFormatType = 'scheduled' | 'unscheduled' | 'oneclick'
 declare type PaymentType = 'unzer' | 'external'
@@ -94,6 +95,20 @@ export interface ErrorObject {
   id: string
   label: string
   errorDetails: Record<string, unknown>
+}
+
+export interface OrderExportCorrelation {
+  correlationId: string
+}
+
+export interface OrderExportResponse {
+  data: OrderExportCorrelation
+  msg?: string
+  errors?: ErrorObject[]
+}
+
+export interface OrdersExportQueryHandler extends OrdersQuery {
+  exportMetaData?: exportJobQuery
 }
 
 export interface OrdersQuery {
@@ -405,6 +420,25 @@ export class Orders extends ThBaseHandler {
     }
   }
 
+  async export (query: OrdersExportQueryHandler): Promise<OrderExportResponse> {
+    const base = this.uriHelper.generateBaseUri()
+    const uri = this.uriHelper.generateUriWithQuery(`${base}/export`, query)
+
+    try {
+      const response = await this.http.getClient().get(uri)
+      if (response.status !== 200) {
+        throw new OrdersExportFetchFailed(undefined, { status: response.status })
+      }
+
+      return {
+        data: response.data.results[0] as OrderExportCorrelation,
+        msg: response.data.msg
+      }
+    } catch (error: any) {
+      throw new OrdersExportFetchFailed(error.message, { error })
+    }
+  }
+
   async get (orderId: string): Promise<OrderResponse> {
     const base = this.uriHelper.generateBaseUri(`/${orderId}`)
     const uri = this.uriHelper.generateUriWithQuery(base)
@@ -484,6 +518,17 @@ export class OrdersFetchMetaFailed extends BaseError {
   ) {
     super(message, properties)
     Object.setPrototypeOf(this, OrdersFetchMetaFailed.prototype)
+  }
+}
+
+export class OrdersExportFetchFailed extends BaseError {
+  public name = 'OrdersExportFetchFailed'
+  constructor (
+    public message: string = 'Could not export orders',
+    properties?: Record<string, unknown>
+  ) {
+    super(message, properties)
+    Object.setPrototypeOf(this, OrdersExportFetchFailed.prototype)
   }
 }
 
