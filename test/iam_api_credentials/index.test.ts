@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe('v0: IamApiCredentials', () => {
   it('lists API credentials for the authenticated tenant', async () => {
-    mock.onGet(baseUrl).reply(200, { count: 1, results: [credential] })
+    mock.onGet(baseUrl).reply(200, { results: [credential] })
 
     const th = await initThInstance()
     const apiCredentials = th.iamApiCredentials()
@@ -62,7 +62,7 @@ describe('v0: IamApiCredentials', () => {
   })
 
   it('creates an API credential and returns its one-time secret', async () => {
-    mock.onPost(baseUrl, {}).reply(201, { count: 1, results: [createdCredential] })
+    mock.onPost(baseUrl, {}).reply(201, { results: [createdCredential] })
 
     const th = await initThInstance()
 
@@ -74,7 +74,6 @@ describe('v0: IamApiCredentials', () => {
 
   it('rotates an API credential secret', async () => {
     mock.onPost(`${baseUrl}/${clientId}/rotate-secret`, {}).reply(200, {
-      count: 1,
       results: [rotatedSecret]
     })
 

@@ -68,9 +68,10 @@ export class IamApiCredentials extends ThBaseHandler {
       const response = await this.http.getClient().get(uri)
       if (response.status !== 200) throw new IamApiCredentialsFetchFailed(undefined, { status: response.status })
 
+      const results = response.data.results as IamApiCredential[]
       return {
-        data: response.data.results as IamApiCredential[],
-        metadata: { count: response.data.count }
+        data: results,
+        metadata: { count: response.data.count ?? results.length }
       }
     } catch (error: any) {
       throw new IamApiCredentialsFetchFailed(error.message, { error })
@@ -84,9 +85,10 @@ export class IamApiCredentials extends ThBaseHandler {
       const response = await this.http.getClient().post(uri, {})
       if (![200, 201].includes(response.status)) throw new IamApiCredentialCreateFailed(undefined, { status: response.status })
 
+      const results = response.data.results as CreatedIamApiCredential[]
       return {
-        data: response.data.results[0] as CreatedIamApiCredential,
-        metadata: { count: response.data.count }
+        data: results[0],
+        metadata: { count: response.data.count ?? results.length }
       }
     } catch (error: any) {
       throw new IamApiCredentialCreateFailed(error.message, { error })
@@ -100,9 +102,10 @@ export class IamApiCredentials extends ThBaseHandler {
       const response = await this.http.getClient().post(uri, {})
       if (response.status !== 200) throw new IamApiCredentialSecretRotateFailed(undefined, { status: response.status })
 
+      const results = response.data.results as RotatedIamApiCredentialSecret[]
       return {
-        data: response.data.results[0] as RotatedIamApiCredentialSecret,
-        metadata: { count: response.data.count }
+        data: results[0],
+        metadata: { count: response.data.count ?? results.length }
       }
     } catch (error: any) {
       throw new IamApiCredentialSecretRotateFailed(error.message, { error })
