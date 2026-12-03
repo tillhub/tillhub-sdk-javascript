@@ -81,7 +81,7 @@ export class IamApiCredentials extends ThBaseHandler {
     const uri = this.uriHelper.generateBaseUri()
 
     try {
-      const response = await this.http.getClient().post(uri)
+      const response = await this.http.getClient().post(uri, {})
       if (![200, 201].includes(response.status)) throw new IamApiCredentialCreateFailed(undefined, { status: response.status })
 
       return {
@@ -97,7 +97,7 @@ export class IamApiCredentials extends ThBaseHandler {
     const uri = this.uriHelper.generateBaseUri(`/${encodeURIComponent(clientId)}/rotate-secret`)
 
     try {
-      const response = await this.http.getClient().post(uri)
+      const response = await this.http.getClient().post(uri, {})
       if (response.status !== 200) throw new IamApiCredentialSecretRotateFailed(undefined, { status: response.status })
 
       return {

@@ -62,7 +62,7 @@ describe('v0: IamApiCredentials', () => {
   })
 
   it('creates an API credential and returns its one-time secret', async () => {
-    mock.onPost(baseUrl).reply(201, { count: 1, results: [createdCredential] })
+    mock.onPost(baseUrl, {}).reply(201, { count: 1, results: [createdCredential] })
 
     const th = await initThInstance()
 
@@ -73,7 +73,7 @@ describe('v0: IamApiCredentials', () => {
   })
 
   it('rotates an API credential secret', async () => {
-    mock.onPost(`${baseUrl}/${clientId}/rotate-secret`).reply(200, {
+    mock.onPost(`${baseUrl}/${clientId}/rotate-secret`, {}).reply(200, {
       count: 1,
       results: [rotatedSecret]
     })
