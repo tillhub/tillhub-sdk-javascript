@@ -1,3 +1,10 @@
+# [4.301.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.300.0...v4.301.0) (2026-12-07)
+
+
+### Features
+
+* **UOD-4321:** add ordersV2().export() ([#783](https://github.com/tillhub/tillhub-sdk-javascript/issues/783)) ([36da768](https://github.com/tillhub/tillhub-sdk-javascript/commit/36da76846d16e5a9956ba227ffb2c67d52b28aed))
+
 # [4.300.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.299.0...v4.300.0) (2026-11-14)
 
 

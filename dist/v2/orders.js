@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.OrderKeypairsFetchFailed = exports.OrderFeaturesFetchFailed = exports.OrderFetchFailed = exports.OrdersFetchMetaFailed = exports.OrdersFetchFailed = exports.Orders = void 0;
+exports.OrderKeypairsFetchFailed = exports.OrderFeaturesFetchFailed = exports.OrderFetchFailed = exports.OrdersExportFetchFailed = exports.OrdersFetchMetaFailed = exports.OrdersFetchFailed = exports.Orders = void 0;
 var tslib_1 = require("tslib");
 var errors_1 = require("../errors");
 var uri_helper_1 = require("../uri-helper");
@@ -85,9 +85,38 @@ var Orders = (function (_super) {
             });
         });
     };
-    Orders.prototype.get = function (orderId) {
+    Orders.prototype.export = function (query) {
         return tslib_1.__awaiter(this, void 0, void 0, function () {
             var base, uri, response, error_3;
+            return tslib_1.__generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        base = this.uriHelper.generateBaseUri();
+                        uri = this.uriHelper.generateUriWithQuery(base + "/export", query);
+                        _a.label = 1;
+                    case 1:
+                        _a.trys.push([1, 3, , 4]);
+                        return [4, this.http.getClient().get(uri)];
+                    case 2:
+                        response = _a.sent();
+                        if (response.status !== 200) {
+                            throw new OrdersExportFetchFailed(undefined, { status: response.status });
+                        }
+                        return [2, {
+                                data: response.data.results[0],
+                                msg: response.data.msg
+                            }];
+                    case 3:
+                        error_3 = _a.sent();
+                        throw new OrdersExportFetchFailed(error_3.message, { error: error_3 });
+                    case 4: return [2];
+                }
+            });
+        });
+    };
+    Orders.prototype.get = function (orderId) {
+        return tslib_1.__awaiter(this, void 0, void 0, function () {
+            var base, uri, response, error_4;
             return tslib_1.__generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -108,8 +137,8 @@ var Orders = (function (_super) {
                                 metadata: { count: response.data.count }
                             }];
                     case 3:
-                        error_3 = _a.sent();
-                        throw new OrderFetchFailed(error_3.message, { error: error_3 });
+                        error_4 = _a.sent();
+                        throw new OrderFetchFailed(error_4.message, { error: error_4 });
                     case 4: return [2];
                 }
             });
@@ -117,7 +146,7 @@ var Orders = (function (_super) {
     };
     Orders.prototype.features = function () {
         return tslib_1.__awaiter(this, void 0, void 0, function () {
-            var base, uri, response, error_4;
+            var base, uri, response, error_5;
             return tslib_1.__generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -137,8 +166,8 @@ var Orders = (function (_super) {
                                 msg: response.data.msg
                             }];
                     case 3:
-                        error_4 = _a.sent();
-                        throw new OrderFeaturesFetchFailed(error_4.message, { error: error_4 });
+                        error_5 = _a.sent();
+                        throw new OrderFeaturesFetchFailed(error_5.message, { error: error_5 });
                     case 4: return [2];
                 }
             });
@@ -146,7 +175,7 @@ var Orders = (function (_super) {
     };
     Orders.prototype.keypairs = function (query) {
         return tslib_1.__awaiter(this, void 0, void 0, function () {
-            var base, uri, response, error_5;
+            var base, uri, response, error_6;
             return tslib_1.__generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -167,8 +196,8 @@ var Orders = (function (_super) {
                                 metadata: { count: response.data.count }
                             }];
                     case 3:
-                        error_5 = _a.sent();
-                        throw new OrderKeypairsFetchFailed(error_5.message, { error: error_5 });
+                        error_6 = _a.sent();
+                        throw new OrderKeypairsFetchFailed(error_6.message, { error: error_6 });
                     case 4: return [2];
                 }
             });
@@ -204,6 +233,19 @@ var OrdersFetchMetaFailed = (function (_super) {
     return OrdersFetchMetaFailed;
 }(errors_1.BaseError));
 exports.OrdersFetchMetaFailed = OrdersFetchMetaFailed;
+var OrdersExportFetchFailed = (function (_super) {
+    tslib_1.__extends(OrdersExportFetchFailed, _super);
+    function OrdersExportFetchFailed(message, properties) {
+        if (message === void 0) { message = 'Could not export orders'; }
+        var _this = _super.call(this, message, properties) || this;
+        _this.message = message;
+        _this.name = 'OrdersExportFetchFailed';
+        Object.setPrototypeOf(_this, OrdersExportFetchFailed.prototype);
+        return _this;
+    }
+    return OrdersExportFetchFailed;
+}(errors_1.BaseError));
+exports.OrdersExportFetchFailed = OrdersExportFetchFailed;
 var OrderFetchFailed = (function (_super) {
     tslib_1.__extends(OrderFetchFailed, _super);
     function OrderFetchFailed(message, properties) {

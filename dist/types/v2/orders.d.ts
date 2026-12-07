@@ -3,6 +3,7 @@ import { BaseError } from '../errors';
 import { UriHelper } from '../uri-helper';
 import { ThBaseHandler } from '../base';
 import { TransactionEntity } from '../v3/transactions';
+import { exportJobQuery } from '../shared_interfaces';
 declare type RecurringFormatType = 'scheduled' | 'unscheduled' | 'oneclick';
 declare type PaymentType = 'unzer' | 'external';
 declare type OrderType = 'refundable' | 'capturable' | 'cancelable';
@@ -80,6 +81,17 @@ export interface ErrorObject {
     id: string;
     label: string;
     errorDetails: Record<string, unknown>;
+}
+export interface OrderExportCorrelation {
+    correlationId: string;
+}
+export interface OrderExportResponse {
+    data: OrderExportCorrelation;
+    msg?: string;
+    errors?: ErrorObject[];
+}
+export interface OrdersExportQueryHandler extends OrdersQuery {
+    exportMetaData: exportJobQuery;
 }
 export interface OrdersQuery {
     limit?: number;
@@ -320,6 +332,7 @@ export declare class Orders extends ThBaseHandler {
     constructor(options: OrdersOptions, http: Client);
     getAll(query?: OrdersQuery | undefined): Promise<OrdersResponse>;
     meta(query?: OrdersQuery | undefined): Promise<OrdersMetaResponse>;
+    export(query: OrdersExportQueryHandler): Promise<OrderExportResponse>;
     get(orderId: string): Promise<OrderResponse>;
     features(): Promise<FeaturesResponse>;
     keypairs(query?: KeypairsQuery): Promise<KeypairsResponse>;
@@ -330,6 +343,11 @@ export declare class OrdersFetchFailed extends BaseError {
     constructor(message?: string, properties?: Record<string, unknown>);
 }
 export declare class OrdersFetchMetaFailed extends BaseError {
+    message: string;
+    name: string;
+    constructor(message?: string, properties?: Record<string, unknown>);
+}
+export declare class OrdersExportFetchFailed extends BaseError {
     message: string;
     name: string;
     constructor(message?: string, properties?: Record<string, unknown>);
