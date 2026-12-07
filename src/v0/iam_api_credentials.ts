@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { Client } from '../client'
 import { BaseError } from '../errors/baseError'
 import { UriHelper } from '../uri-helper'
@@ -73,8 +74,8 @@ export class IamApiCredentials extends ThBaseHandler {
         data: results,
         metadata: { count: response.data.count ?? results.length }
       }
-    } catch (error: any) {
-      throw new IamApiCredentialsFetchFailed(error.message, { error })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialsFetchFailed)
     }
   }
 
@@ -85,13 +86,20 @@ export class IamApiCredentials extends ThBaseHandler {
       const response = await this.http.getClient().post(uri, {})
       if (![200, 201].includes(response.status)) throw new IamApiCredentialCreateFailed(undefined, { status: response.status })
 
-      const results = response.data.results as CreatedIamApiCredential[]
+      const results = Array.isArray(response.data?.results) ? response.data.results as CreatedIamApiCredential[] : []
+      const credential = results[0]
+      if (!credential || typeof credential.clientId !== 'string' || !credential.clientId.trim() || !hasClientSecret(credential)) {
+        throw new IamApiCredentialCreateFailed('IAM response did not contain the created API credential and its one-time secret', {
+          status: response.status
+        })
+      }
+
       return {
-        data: results[0],
+        data: credential,
         metadata: { count: response.data.count ?? results.length }
       }
-    } catch (error: any) {
-      throw new IamApiCredentialCreateFailed(error.message, { error })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialCreateFailed)
     }
   }
 
@@ -102,13 +110,20 @@ export class IamApiCredentials extends ThBaseHandler {
       const response = await this.http.getClient().post(uri, {})
       if (response.status !== 200) throw new IamApiCredentialSecretRotateFailed(undefined, { status: response.status })
 
-      const results = response.data.results as RotatedIamApiCredentialSecret[]
+      const results = Array.isArray(response.data?.results) ? response.data.results as RotatedIamApiCredentialSecret[] : []
+      const credential = results[0]
+      if (!hasClientSecret(credential)) {
+        throw new IamApiCredentialSecretRotateFailed('IAM response did not contain the rotated one-time secret', {
+          status: response.status
+        })
+      }
+
       return {
-        data: results[0],
+        data: credential,
         metadata: { count: response.data.count ?? results.length }
       }
-    } catch (error: any) {
-      throw new IamApiCredentialSecretRotateFailed(error.message, { error })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialSecretRotateFailed)
     }
   }
 
@@ -118,8 +133,8 @@ export class IamApiCredentials extends ThBaseHandler {
     try {
       const response = await this.http.getClient().delete(uri)
       if (response.status !== 204) throw new IamApiCredentialRotatedSecretRevokeFailed(undefined, { status: response.status })
-    } catch (error: any) {
-      throw new IamApiCredentialRotatedSecretRevokeFailed(error.message, { error })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialRotatedSecretRevokeFailed)
     }
   }
 
@@ -129,13 +144,52 @@ export class IamApiCredentials extends ThBaseHandler {
     try {
       const response = await this.http.getClient().delete(uri)
       if (response.status !== 204) throw new IamApiCredentialDeleteFailed(undefined, { status: response.status })
-    } catch (error: any) {
-      throw new IamApiCredentialDeleteFailed(error.message, { error })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialDeleteFailed)
     }
   }
 }
 
-export class IamApiCredentialsFetchFailed extends BaseError {
+function hasClientSecret<T extends { clientSecret: string }> (credential: T | undefined): credential is T {
+  return typeof credential?.clientSecret === 'string' && credential.clientSecret.trim().length > 0
+}
+
+class IamApiCredentialsError extends BaseError {
+  public status?: number
+  public response?: { status: number, headers: Record<string, string> }
+
+  constructor (message: string, properties?: Record<string, unknown>) {
+    super(message, properties)
+    if (typeof properties?.status === 'number') {
+      this.status = properties.status
+      const authentication = properties['www-authenticate']
+      this.response = {
+        status: properties.status,
+        headers: typeof authentication === 'string' ? { 'www-authenticate': authentication } : {}
+      }
+    }
+  }
+}
+
+function toIamApiCredentialsError (
+  error: unknown,
+  ErrorType: new (message?: string, properties?: Record<string, unknown>) => IamApiCredentialsError
+): IamApiCredentialsError {
+  if (error instanceof IamApiCredentialsError) return error
+
+  const message = error instanceof Error ? error.message : undefined
+  if (!isAxiosError<{ msg?: unknown }>(error) || !error.response) return new ErrorType(message)
+
+  const { status, data, headers } = error.response
+  const backendMessage = data?.msg
+  const authentication = Object.entries(headers ?? {}).find(([name]) => name.toLowerCase() === 'www-authenticate')?.[1]
+  return new ErrorType(typeof backendMessage === 'string' && backendMessage.trim() ? backendMessage : message, {
+    status,
+    ...(typeof authentication === 'string' ? { 'www-authenticate': authentication } : {})
+  })
+}
+
+export class IamApiCredentialsFetchFailed extends IamApiCredentialsError {
   public name = 'IamApiCredentialsFetchFailed'
   constructor (public message: string = 'Could not fetch API credentials', properties?: Record<string, unknown>) {
     super(message, properties)
@@ -143,7 +197,7 @@ export class IamApiCredentialsFetchFailed extends BaseError {
   }
 }
 
-export class IamApiCredentialCreateFailed extends BaseError {
+export class IamApiCredentialCreateFailed extends IamApiCredentialsError {
   public name = 'IamApiCredentialCreateFailed'
   constructor (public message: string = 'Could not create API credential', properties?: Record<string, unknown>) {
     super(message, properties)
@@ -151,7 +205,7 @@ export class IamApiCredentialCreateFailed extends BaseError {
   }
 }
 
-export class IamApiCredentialSecretRotateFailed extends BaseError {
+export class IamApiCredentialSecretRotateFailed extends IamApiCredentialsError {
   public name = 'IamApiCredentialSecretRotateFailed'
   constructor (public message: string = 'Could not rotate API credential secret', properties?: Record<string, unknown>) {
     super(message, properties)
@@ -159,7 +213,7 @@ export class IamApiCredentialSecretRotateFailed extends BaseError {
   }
 }
 
-export class IamApiCredentialRotatedSecretRevokeFailed extends BaseError {
+export class IamApiCredentialRotatedSecretRevokeFailed extends IamApiCredentialsError {
   public name = 'IamApiCredentialRotatedSecretRevokeFailed'
   constructor (public message: string = 'Could not revoke rotated API credential secret', properties?: Record<string, unknown>) {
     super(message, properties)
@@ -167,7 +221,7 @@ export class IamApiCredentialRotatedSecretRevokeFailed extends BaseError {
   }
 }
 
-export class IamApiCredentialDeleteFailed extends BaseError {
+export class IamApiCredentialDeleteFailed extends IamApiCredentialsError {
   public name = 'IamApiCredentialDeleteFailed'
   constructor (public message: string = 'Could not delete API credential', properties?: Record<string, unknown>) {
     super(message, properties)
