@@ -1,3 +1,10 @@
+# [4.302.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.301.0...v4.302.0) (2026-12-08)
+
+
+### Features
+
+* **UOD-4131:** add IAM API credentials client ([#782](https://github.com/tillhub/tillhub-sdk-javascript/issues/782)) ([2802b30](https://github.com/tillhub/tillhub-sdk-javascript/commit/2802b3041da7f5b95f5fe6134617620840257162))
+
 # [4.301.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.300.0...v4.301.0) (2026-12-07)
 
 

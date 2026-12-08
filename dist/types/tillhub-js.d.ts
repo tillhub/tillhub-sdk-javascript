@@ -64,6 +64,7 @@ export declare class TillhubClient extends events.EventEmitter {
     users(configurationId: string): v0.Users;
     iamUsers(): v0.IamUsers;
     iamApiKeys(): v0.IamApiKeys;
+    iamApiCredentials(): v0.IamApiCredentials;
     iamUserGroups(): v0.IamUserGroups;
     iamRoles(): v0.IamRoles;
     iamPermissions(): v0.IamPermissions;

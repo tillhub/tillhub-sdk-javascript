@@ -176,6 +176,9 @@ var TillhubClient = (function (_super) {
     TillhubClient.prototype.iamApiKeys = function () {
         return this.generateAuthenticatedInstance(v0.IamApiKeys);
     };
+    TillhubClient.prototype.iamApiCredentials = function () {
+        return this.generateAuthenticatedInstance(v0.IamApiCredentials);
+    };
     TillhubClient.prototype.iamUserGroups = function () {
         return this.generateAuthenticatedInstance(v0.IamUserGroups);
     };
