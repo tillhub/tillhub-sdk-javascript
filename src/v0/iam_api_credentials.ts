@@ -11,11 +11,16 @@ export interface IamApiCredentialsOptions {
 
 export interface IamApiCredential {
   clientId: string
+  name?: string | null
   createdAt: string | null
   createdBy: string | null
   secretExpiresAt: string | null
   rotatedSecretExpiresAt: string | null
   lastUsedAt: string | null
+}
+
+export interface CreateIamApiCredentialInput {
+  name?: string
 }
 
 export interface CreatedIamApiCredential {
@@ -79,11 +84,11 @@ export class IamApiCredentials extends ThBaseHandler {
     }
   }
 
-  async create (): Promise<CreatedIamApiCredentialResponse> {
+  async create (input: CreateIamApiCredentialInput = {}): Promise<CreatedIamApiCredentialResponse> {
     const uri = this.uriHelper.generateBaseUri()
 
     try {
-      const response = await this.http.getClient().post(uri, {})
+      const response = await this.http.getClient().post(uri, input)
       if (![200, 201].includes(response.status)) throw new IamApiCredentialCreateFailed(undefined, { status: response.status })
 
       const results = Array.isArray(response.data?.results) ? response.data.results as CreatedIamApiCredential[] : []
@@ -100,6 +105,17 @@ export class IamApiCredentials extends ThBaseHandler {
       }
     } catch (error: unknown) {
       throw toIamApiCredentialsError(error, IamApiCredentialCreateFailed)
+    }
+  }
+
+  async rename (clientId: string, name: string): Promise<void> {
+    const uri = this.uriHelper.generateBaseUri(`/${encodeURIComponent(clientId)}`)
+
+    try {
+      const response = await this.http.getClient().patch(uri, { name })
+      if (response.status !== 204) throw new IamApiCredentialRenameFailed(undefined, { status: response.status })
+    } catch (error: unknown) {
+      throw toIamApiCredentialsError(error, IamApiCredentialRenameFailed)
     }
   }
 
@@ -202,6 +218,14 @@ export class IamApiCredentialCreateFailed extends IamApiCredentialsError {
   constructor (public message: string = 'Could not create API credential', properties?: Record<string, unknown>) {
     super(message, properties)
     Object.setPrototypeOf(this, IamApiCredentialCreateFailed.prototype)
+  }
+}
+
+export class IamApiCredentialRenameFailed extends IamApiCredentialsError {
+  public name = 'IamApiCredentialRenameFailed'
+  constructor (public message: string = 'Could not rename API credential', properties?: Record<string, unknown>) {
+    super(message, properties)
+    Object.setPrototypeOf(this, IamApiCredentialRenameFailed.prototype)
   }
 }
 
