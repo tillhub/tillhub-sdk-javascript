@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.IamApiCredentialDeleteFailed = exports.IamApiCredentialRotatedSecretRevokeFailed = exports.IamApiCredentialSecretRotateFailed = exports.IamApiCredentialCreateFailed = exports.IamApiCredentialsFetchFailed = exports.IamApiCredentials = void 0;
+exports.IamApiCredentialDeleteFailed = exports.IamApiCredentialRotatedSecretRevokeFailed = exports.IamApiCredentialSecretRotateFailed = exports.IamApiCredentialRenameFailed = exports.IamApiCredentialCreateFailed = exports.IamApiCredentialsFetchFailed = exports.IamApiCredentials = void 0;
 var tslib_1 = require("tslib");
 var axios_1 = require("axios");
 var baseError_1 = require("../errors/baseError");
@@ -47,8 +47,9 @@ var IamApiCredentials = (function (_super) {
             });
         });
     };
-    IamApiCredentials.prototype.create = function () {
+    IamApiCredentials.prototype.create = function (input) {
         var _a, _b;
+        if (input === void 0) { input = {}; }
         return tslib_1.__awaiter(this, void 0, void 0, function () {
             var uri, response, results, credential, error_2;
             return tslib_1.__generator(this, function (_c) {
@@ -58,7 +59,7 @@ var IamApiCredentials = (function (_super) {
                         _c.label = 1;
                     case 1:
                         _c.trys.push([1, 3, , 4]);
-                        return [4, this.http.getClient().post(uri, {})];
+                        return [4, this.http.getClient().post(uri, input)];
                     case 2:
                         response = _c.sent();
                         if (![200, 201].includes(response.status))
@@ -82,10 +83,34 @@ var IamApiCredentials = (function (_super) {
             });
         });
     };
+    IamApiCredentials.prototype.rename = function (clientId, name) {
+        return tslib_1.__awaiter(this, void 0, void 0, function () {
+            var uri, response, error_3;
+            return tslib_1.__generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        uri = this.uriHelper.generateBaseUri("/" + encodeURIComponent(clientId));
+                        _a.label = 1;
+                    case 1:
+                        _a.trys.push([1, 3, , 4]);
+                        return [4, this.http.getClient().patch(uri, { name: name })];
+                    case 2:
+                        response = _a.sent();
+                        if (response.status !== 204)
+                            throw new IamApiCredentialRenameFailed(undefined, { status: response.status });
+                        return [3, 4];
+                    case 3:
+                        error_3 = _a.sent();
+                        throw toIamApiCredentialsError(error_3, IamApiCredentialRenameFailed);
+                    case 4: return [2];
+                }
+            });
+        });
+    };
     IamApiCredentials.prototype.rotateSecret = function (clientId) {
         var _a, _b;
         return tslib_1.__awaiter(this, void 0, void 0, function () {
-            var uri, response, results, credential, error_3;
+            var uri, response, results, credential, error_4;
             return tslib_1.__generator(this, function (_c) {
                 switch (_c.label) {
                     case 0:
@@ -110,8 +135,8 @@ var IamApiCredentials = (function (_super) {
                                 metadata: { count: (_b = response.data.count) !== null && _b !== void 0 ? _b : results.length }
                             }];
                     case 3:
-                        error_3 = _c.sent();
-                        throw toIamApiCredentialsError(error_3, IamApiCredentialSecretRotateFailed);
+                        error_4 = _c.sent();
+                        throw toIamApiCredentialsError(error_4, IamApiCredentialSecretRotateFailed);
                     case 4: return [2];
                 }
             });
@@ -119,7 +144,7 @@ var IamApiCredentials = (function (_super) {
     };
     IamApiCredentials.prototype.revokeRotatedSecret = function (clientId) {
         return tslib_1.__awaiter(this, void 0, void 0, function () {
-            var uri, response, error_4;
+            var uri, response, error_5;
             return tslib_1.__generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -134,8 +159,8 @@ var IamApiCredentials = (function (_super) {
                             throw new IamApiCredentialRotatedSecretRevokeFailed(undefined, { status: response.status });
                         return [3, 4];
                     case 3:
-                        error_4 = _a.sent();
-                        throw toIamApiCredentialsError(error_4, IamApiCredentialRotatedSecretRevokeFailed);
+                        error_5 = _a.sent();
+                        throw toIamApiCredentialsError(error_5, IamApiCredentialRotatedSecretRevokeFailed);
                     case 4: return [2];
                 }
             });
@@ -143,7 +168,7 @@ var IamApiCredentials = (function (_super) {
     };
     IamApiCredentials.prototype.delete = function (clientId) {
         return tslib_1.__awaiter(this, void 0, void 0, function () {
-            var uri, response, error_5;
+            var uri, response, error_6;
             return tslib_1.__generator(this, function (_a) {
                 switch (_a.label) {
                     case 0:
@@ -158,8 +183,8 @@ var IamApiCredentials = (function (_super) {
                             throw new IamApiCredentialDeleteFailed(undefined, { status: response.status });
                         return [3, 4];
                     case 3:
-                        error_5 = _a.sent();
-                        throw toIamApiCredentialsError(error_5, IamApiCredentialDeleteFailed);
+                        error_6 = _a.sent();
+                        throw toIamApiCredentialsError(error_6, IamApiCredentialDeleteFailed);
                     case 4: return [2];
                 }
             });
@@ -229,6 +254,19 @@ var IamApiCredentialCreateFailed = (function (_super) {
     return IamApiCredentialCreateFailed;
 }(IamApiCredentialsError));
 exports.IamApiCredentialCreateFailed = IamApiCredentialCreateFailed;
+var IamApiCredentialRenameFailed = (function (_super) {
+    tslib_1.__extends(IamApiCredentialRenameFailed, _super);
+    function IamApiCredentialRenameFailed(message, properties) {
+        if (message === void 0) { message = 'Could not rename API credential'; }
+        var _this = _super.call(this, message, properties) || this;
+        _this.message = message;
+        _this.name = 'IamApiCredentialRenameFailed';
+        Object.setPrototypeOf(_this, IamApiCredentialRenameFailed.prototype);
+        return _this;
+    }
+    return IamApiCredentialRenameFailed;
+}(IamApiCredentialsError));
+exports.IamApiCredentialRenameFailed = IamApiCredentialRenameFailed;
 var IamApiCredentialSecretRotateFailed = (function (_super) {
     tslib_1.__extends(IamApiCredentialSecretRotateFailed, _super);
     function IamApiCredentialSecretRotateFailed(message, properties) {

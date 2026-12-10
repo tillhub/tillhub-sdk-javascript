@@ -1,3 +1,10 @@
+# [4.303.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.302.0...v4.303.0) (2026-12-10)
+
+
+### Features
+
+* **UOD-4131:** add credential names and rename to the SDK ([09c06f5](https://github.com/tillhub/tillhub-sdk-javascript/commit/09c06f58bd1eb1ba810eb4ccb5f03b1d61f3d11e))
+
 # [4.302.0](https://github.com/tillhub/tillhub-sdk-javascript/compare/v4.301.0...v4.302.0) (2026-12-08)
 
 

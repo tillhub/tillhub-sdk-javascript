@@ -8,11 +8,15 @@ export interface IamApiCredentialsOptions {
 }
 export interface IamApiCredential {
     clientId: string;
+    name?: string | null;
     createdAt: string | null;
     createdBy: string | null;
     secretExpiresAt: string | null;
     rotatedSecretExpiresAt: string | null;
     lastUsedAt: string | null;
+}
+export interface CreateIamApiCredentialInput {
+    name?: string;
 }
 export interface CreatedIamApiCredential {
     clientId: string;
@@ -45,7 +49,8 @@ export declare class IamApiCredentials extends ThBaseHandler {
     uriHelper: UriHelper;
     constructor(options: IamApiCredentialsOptions, http: Client);
     getAll(): Promise<IamApiCredentialsResponse>;
-    create(): Promise<CreatedIamApiCredentialResponse>;
+    create(input?: CreateIamApiCredentialInput): Promise<CreatedIamApiCredentialResponse>;
+    rename(clientId: string, name: string): Promise<void>;
     rotateSecret(clientId: string): Promise<RotatedIamApiCredentialSecretResponse>;
     revokeRotatedSecret(clientId: string): Promise<void>;
     delete(clientId: string): Promise<void>;
@@ -64,6 +69,11 @@ export declare class IamApiCredentialsFetchFailed extends IamApiCredentialsError
     constructor(message?: string, properties?: Record<string, unknown>);
 }
 export declare class IamApiCredentialCreateFailed extends IamApiCredentialsError {
+    message: string;
+    name: string;
+    constructor(message?: string, properties?: Record<string, unknown>);
+}
+export declare class IamApiCredentialRenameFailed extends IamApiCredentialsError {
     message: string;
     name: string;
     constructor(message?: string, properties?: Record<string, unknown>);
