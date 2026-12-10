@@ -79,6 +79,21 @@ describe('v0: IamApiCredentials', () => {
     })
   })
 
+  it('sends the name when creating an API credential', async () => {
+    const input = { name: 'Accounting export' }
+    mock.onPost(baseUrl, input).reply(201, { results: [createdCredential] })
+    const th = await initThInstance()
+
+    await expect(th.iamApiCredentials().create(input)).resolves.toMatchObject({ data: createdCredential })
+  })
+
+  it('renames the credential on the authenticated tenant route', async () => {
+    mock.onPatch(`${baseUrl}/${clientId}`, { name: 'Nightly exports' }).reply(204)
+    const th = await initThInstance()
+
+    await expect(th.iamApiCredentials().rename(clientId, 'Nightly exports')).resolves.toBeUndefined()
+  })
+
   it('rotates an API credential secret', async () => {
     mock.onPost(rotateUrl, {}).reply(200, {
       results: [rotatedSecret]
